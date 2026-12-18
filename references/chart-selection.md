@@ -56,6 +56,8 @@
 
 补充：类别/数值 → `bar`；时间/数值 → `line`；x/y → `scatter`；分布 → `histogram`/`boxplot`；矩阵 → `heatmap`；来源→去向→数值 → `sankey`；父子→数值 → `treemap`/`sunburst`；节点+边 → `graph`；区域+数值 → `map`/`geo`。
 
+需要**真实街道/卫星底图**而不是分区着色时，用在线地图适配器：高德 `amap`、百度 `bmap`、谷歌 `gmap`（系列 `coordinateSystem` 同名，配 scatter/lines/heatmap 等）。适配器已随 skill 打包，但必须先有对应地图 JS API key 和网络（环境变量 `AMAP_KEY` / `BAIDU_MAP_AK` / `GOOGLE_MAPS_API_KEY`，或 descriptor 的 `mapConfig`）；没有 key 时先向用户要，不能假装画成。
+
 ## 3. 按场景的选图偏好
 
 ### 论文 `paper`

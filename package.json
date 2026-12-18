@@ -1,7 +1,7 @@
 {
   "name": "masic-echarts-skill",
-  "version": "1.0.3",
-  "description": "An Agent Skill that recommends suitable chart types and renders publication-quality ECharts figures for papers, slides, and reports.",
+  "version": "1.1.0",
+  "description": "An Agent Skill that recommends suitable chart types and renders publication-quality ECharts figures for papers, slides, and reports, with bundled map adapters for AMap, Baidu Maps and Google Maps.",
   "license": "MIT",
   "keywords": [
     "agent-skill",
@@ -9,7 +9,11 @@
     "data-visualization",
     "academic-figures",
     "presentation",
-    "chart-selection"
+    "chart-selection",
+    "maps",
+    "amap",
+    "baidu-map",
+    "google-maps"
   ],
   "repository": {
     "type": "git",

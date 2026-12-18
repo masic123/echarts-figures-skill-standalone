@@ -308,3 +308,35 @@ module.exports = {
 - `assets/examples/report-liquidfill.option.cjs`
 - `assets/examples/ppt-wordcloud.option.cjs`
 - `assets/examples/ppt-bar3d.option.cjs`
+
+## 13. 在线地图散点（高德 / 百度 / 谷歌）
+
+适配器已打包，但必须先设置对应 key 并联网；否则渲染器会报错，不要用空底图冒充结果。
+高德用 `AMAP_KEY`（2.0 安全密钥再设 `AMAP_SECURITY_CODE`），百度用 `BAIDU_MAP_AK`，谷歌用 `GOOGLE_MAPS_API_KEY`。
+下面只是高德的最简骨架（数据是示例数据）；完整可运行版见 `assets/examples/maps/amap-scatter.option.cjs`。
+
+```js
+module.exports = {
+  width: 1100, height: 660, theme: 'report',
+  option: {
+    title: { text: '城市地标打卡热度（示例数据）', left: 24, top: 18,
+             backgroundColor: 'rgba(255,255,255,0.86)', padding: [10, 14] },
+    amap: {
+      viewMode: '3D',                 // 官方适配器建议；用 2D 亦可
+      center: [116.397, 39.918], zoom: 13,
+      resizeEnable: true, renderOnMoving: false, echartsLayerInteractive: false
+    },
+    series: [{
+      type: 'scatter', coordinateSystem: 'amap',
+      data: [{ name: '故宫', value: [116.397, 39.918, 96] }],
+      encode: { value: 2 },
+      symbolSize: v => 12 + v[2] * 0.22
+    }]
+  }
+};
+```
+
+把 `amap` 换成 `bmap` 或 `gmap`、`coordinateSystem` 同名即可；中心/缩放等底图选项参照官方适配器。
+`--mode auto` 会自动切到浏览器：只输出 PNG，不出 SVG；默认页面就绪后再等 4 秒+网络空闲，
+瓦片慢时加 `--map-wait 6000`。也可用 descriptor 的 `mapConfig.<provider>.{key,securityJsCode,sdkUrl,...}`。
+不要把不透明 `option.backgroundColor` 写在地图 option 里——它会盖住底图。

@@ -1,11 +1,12 @@
 ---
 name: masic-echarts-skill
-description: 为论文、PPT、汇报和报告推荐并绘制 ECharts 图表：根据数据形状与沟通目标选出合适图型，再用本地 ECharts 6.1.0 产出出版级 SVG/PNG（扩展图支持 3D、水球图、词云）。当用户要画图、选图、美化图表、做论文配图、答辩或汇报图表时使用。
+description: 为论文、PPT、汇报和报告推荐并绘制 ECharts 图表：根据数据形状与沟通目标选出合适图型，再用本地 ECharts 6.1.0 产出出版级 SVG/PNG（扩展图支持 3D、水球图、词云；高德/百度/谷歌地图适配器已打包，需在线 JS SDK 与密钥）。当用户要画图、选图、美化图表、做论文配图、答辩或汇报图表时使用。
 ---
 
 # masic-echarts-skill — 选对图，再画好图
 
-基于 Apache ECharts 6.1.0 的选图 + 制图 skill。运行时已打包，无需联网安装依赖。
+基于 Apache ECharts 6.1.0 的选图 + 制图 skill。常规图和扩展运行时已打包，无需联网安装依赖；
+只有高德/百度/谷歌在线地图还需要联网加载官方 JS SDK，并用你自己申请的密钥（见下文“在线地图”）。
 下文 `<skill>` 指本 skill 所在目录（即包含这份 `SKILL.md` 的目录；如果加载工具给出了 Base directory，以它为准）。
 
 ## 两条铁律
@@ -54,6 +55,12 @@ description: 为论文、PPT、汇报和报告推荐并绘制 ECharts 图表：�
     甘特/误差条/区间条 = `custom` 系列。
 - 扩展图（liquidFill、wordCloud、*3D、*GL）会自动走浏览器渲染（PNG only）；其余走 Node SSR（SVG + PNG）。
   静态图里 `tooltip`/`dataZoom`/`toolbox` 不可见，用数据标签、`markPoint`/`markLine`/`graphic` 代替。
+- **在线地图**：ECharts 的百度/高德/谷歌适配器（`echarts-extension-bmap/amap/gmap`）已打包。
+  option 里用了 `bmap`、`amap`、`gmap` 组件或 `coordinateSystem` 时自动走浏览器渲染、只出 PNG。
+  仍需联网加载三家官方 JS SDK，并提供你自己的密钥：高德 `AMAP_KEY`（需要安全密钥时再加 `AMAP_SECURITY_CODE`）、
+  百度 `BAIDU_MAP_AK`、谷歌 `GOOGLE_MAPS_API_KEY`；也可在 descriptor 的 `mapConfig.<provider>.key` 提供。
+  示例见 `assets/examples/maps/`，完整说明见 `README.md` 的“地图（在线）”一节。
+  没有密钥时脚本会明确报错并给出申请入口，**不要伪造 key 或把空白底图当作成功结果**。
 - 大多数坑在 `references/styles.md` 第 4–6 节：零基线、双轴、色板、标签、轴名裁切。
 
 ### 3. 渲染
@@ -64,10 +71,10 @@ node "<skill>/scripts/render-chart.cjs" \
   --out "<输出目录>/<name>.png" --scale 3
 ```
 
-- `--out foo.png` 同时产生 `foo.svg` 和 `foo.png`（内置图）；`--scale` 是 PNG 像素倍率（1–4），
+- `--out foo.png` 同时产生 `foo.svg` 和 `foo.png`（内置图）；扩展图和地图只出 PNG；`--scale` 是 PNG 像素倍率（1–4），
   不改变物理字号。`--theme paper|ppt|report` 可覆盖 descriptor 里的 theme；`--width/--height` 可覆盖尺寸。
 - 论文：`--theme paper --scale 3`（或 4）；PPT：`--theme ppt --scale 2`；报告：`--theme report --scale 2`。
-- 需要 Chrome/Edge 做 PNG 截图：脚本自动查找，找不到时设 `CHROME_PATH`，或先 `--svg-only` 只出 SVG。
+- 需要 Chrome/Edge 做 PNG 截图：脚本自动查找，找不到时设 `CHROME_PATH`；纯内置图可先 `--svg-only` 只出 SVG。
 - 只想快速看效果可用 `--png-only --scale 1`；交付前再按目标倍率渲染最终版。
 - 不要直接读取或修改 `assets/vendor/*.min.js`（打包的运行时，体积大）。
 - 用户有指定输出目录就服从；否则在当前工作区新建 `figures/` 放 option 与图片。
@@ -112,6 +119,7 @@ node "<skill>/scripts/render-chart.cjs" --help
 ```
 
 示例预览见 `assets/previews/`；完整示例见 `assets/examples/`。
+在线地图示例见 `assets/examples/maps/`（需先配置对应密钥）。
 
 ## 资源索引
 
@@ -122,9 +130,10 @@ node "<skill>/scripts/render-chart.cjs" --help
 | `references/chart-catalog.md` | 查 ECharts 6.1 的 23 种内置图型、组件、feature、扩展与限制 |
 | `references/recipes.md` | 写 option 时：分组柱、排序条形、折线高亮、100% 堆叠、环图、散点、箱线、热力、直方图、注释 |
 | `references/repo-notes.md` | 需要出处/版本/许可/更新方法时 |
-| `scripts/render-chart.cjs` | 渲染入口（SSR SVG→PNG；扩展图 Chrome 截图） |
+| `scripts/render-chart.cjs` | 渲染入口（SSR SVG→PNG；扩展图/地图走 Chrome canvas 截图） |
 | `assets/themes/{paper,ppt,report}.json` | 主题定义；不要删除，`--theme` 依赖它 |
 | `assets/examples/*.option.cjs` | 可直接运行的完整示例（含扩展示例） |
+| `assets/examples/maps/*.option.cjs` | 高德/百度/谷歌在线地图示例（需设置对应密钥） |
 | `assets/vendor/` | 已打包的 ECharts / 扩展运行时与许可文本 |
 
 ## 关键提醒
@@ -132,8 +141,9 @@ node "<skill>/scripts/render-chart.cjs" --help
 - `fontFamily` 里给带空格的字体名加引号时一律用**单引号**（双引号会破坏 ECharts 6.1 SSR 的 SVG 属性；渲染脚本有兜底，但不要依赖它）。
 - 不要编造数据、统计显著性、n；不确定就标注假设或向用户要数据。
 - 不要为“好看”在论文里用 3D、词云、仪表盘或渐变色。
-- 不要在没有 `registerMap` 地图数据时画 `map`；bmap/amap/gmap 需外网 SDK 与密钥，本 skill 未打包。
-- 扩展图（liquidFill、wordCloud、*3D、*GL）只能出 PNG（浏览器 canvas）；内置图优先出 SVG。
+- 没有 `registerMap` 地图数据时不要画内置 `map` 地理图；`bmap/amap/gmap` 的 ECharts 适配器虽已打包，
+  但底图 SDK 与瓦片仍需联网和你自己的密钥，不能离线使用。
+- 扩展图（liquidFill、wordCloud、*3D、*GL）与在线地图只能出 PNG（浏览器 canvas）；纯内置图优先出 SVG。
 - 同一份文档里的多张图：统一主题、色板、字号和系列颜色。
 - 本 skill 基于本地 ECharts 6.1.0 仓库的图表导出面、组件、扩展源码与文档整理；
   不声称逐行理解全部 ECharts 核心实现，遇到不确定的 option 先渲染验证。

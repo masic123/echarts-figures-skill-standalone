@@ -35,6 +35,10 @@
 > 常见“图”的 ECharts 写法：面积图 = `line` + `areaStyle`；直方图 = `bar`（分箱后）或用 `ecStat:histogram`；
 > 哑铃图/棒棒糖图 = `scatter` + 参考线 / `custom`；甘特图 = `custom`；误差条 = `custom` + `graphic`。
 
+> **在线底图**：`bmap` / `amap` / `gmap` 是地图**组件**（根级 `option.bmap` / `option.amap` / `option.gmap`），
+> 不是 series.type。series 用 `coordinateSystem:'bmap'|'amap'|'gmap'` 叠在底图上（scatter/effectScatter/lines/heatmap/pie 等，取决于适配器）。
+> 三家适配器随 skill 打包；官方 JS SDK 与瓦片必须联网 + 用户自己的 key，详见 README“地图（在线）”。
+
 ## 2. 组件与坐标系（`option.*`）
 
 - **数据**：`dataset`（`source` 二维表，支持 `dimensions`）；`transform`（配合 `dataset` 做过滤/排序/统计计算）；`visualMap`（连续/分段颜色映射，热力图与地图必需）。
@@ -61,7 +65,7 @@
 | **echarts-wordcloud** 2.1.0 | `series.type:'wordCloud'` | 词云。`data:[{name,value}]`；`shape`、`maskImage`、`keepAspect`、`sizeRange`、`rotationRange`、`rotationStep`、`gridSize`、`drawOutOfBound`、`shrinkToFit`、`layoutAnimation:false`；数据项可带 `textStyle.color`。浏览器 canvas 布局，**不产生 SVG** |
 | **echarts-gl** 2.1.0 | `bar3D` `line3D` `scatter3D` `lines3D` `polygons3D` `surface` `map3D` `scatterGL` `graphGL` `flowGL` `linesGL` | 3D/WebGL 图。组件 `grid3D`、`geo3D`、`globe`、`mapbox3D`、`maptalks3D`；`xAxis3D/yAxis3D/zAxis3D`。需要 WebGL；脚本用软件 WebGL 也能在无 GPU 的 Chrome 里跑。**PNG only**；3D 柱默认视角可能被裁切，调 `grid3D.boxWidth/boxDepth` 或 `viewControl`，渲染后一定肉眼检查 |
 | **echarts-stat** 1.2.0 | `dataset.transform: {type:'ecStat:histogram' \| 'ecStat:regression' \| 'ecStat:clustering'}` | 纯 JS 统计工具：直方图（`method: squareRoot/scott/freedmanDiaconis/sturges`）、回归（linear/linearThroughOrigin/exponential/logarithmic/polynomial）、系统聚类 `hierarchicalKMeans`、统计量 mean/median/quantile/sampleVariance 等。脚本会自动注册三个 transform；也可在 Node 直接 `require('assets/vendor/ecStat.js')` |
-| **bmap / amap / gmap** | — | **未打包**。需要外网地图 SDK、密钥（ak/key）和浏览器互动，本脚本不适合离线的论文/PPT 静态图。地理图优先用 `registerMap` GeoJSON 的 `map`/`geo`，或直接改用散点/条形图 |
+| **bmap / amap / gmap 地图适配器** | 组件 `bmap` / `amap` / `gmap`；series 的 `coordinateSystem` 同名 | **适配器已打包**：`echarts-extension-bmap.min.js`（ECharts 6.1.0 官方 dist）、`echarts-extension-amap.min.js` 1.12.0、`echarts-extension-gmap.min.js` 1.7.0。含地图组件时自动走浏览器 canvas（PNG only）。**官方地图 JS SDK 与瓦片仍需在线**，密钥用 `BAIDU_MAP_AK` / `AMAP_KEY`（可选 `AMAP_SECURITY_CODE`）/ `GOOGLE_MAPS_API_KEY`，或 descriptor `mapConfig`；没有密钥时直接报错。地图截图经 Chrome DevTools 等就绪、等瓦片并检测错误后再保存，`--map-wait` 可调等待 |
 
 扩展版本来源：ecomfe/echarts-liquidfill@3.1.0、ecomfe/echarts-wordcloud@2.1.0、
 ecomfe/echarts-gl@2.1.0（peer 已声明支持 ECharts 6）、ecomfe/echarts-stat@1.2.0。
@@ -70,7 +74,8 @@ liquidfill 与 wordcloud 的 peer 只声明 ECharts 5，但本 skill 实测在 6
 
 ## 5. 重要限制
 
-- `dist/echarts.min.js` 不包含地图 GeoJSON；`map` 前必须提供地图数据。
+- `dist/echarts.min.js` 不包含地图 GeoJSON；内置 `map` 前必须提供地图数据并 `registerMap`。
+  在线地图（`bmap/amap/gmap`）的适配器已打包，但**官方 JS SDK、瓦片、key 都没有离线打包**，仍须联网并使用用户自己的账号授权。
 - Node SSR（内置图）没有 DOM：不能截图 tooltip；`animation:false` 必需。扩展图走浏览器 canvas，不支持 SVG 导出。
 - `echarts-gl` 的 3D 坐标轴标签/视角在不同画布尺寸下容易被裁切，脚本能渲染 ≠ 版式正确，必须看 PNG。
 - SSR 生成的 SVG 是矢量，可在 Inkscape / Illustrator / PowerPoint 中继续编辑；文字通常会变成 `<text>`，字体取决于打开文件的机器，投稿前建议转曲或同时导出 300–600 dpi PNG。
