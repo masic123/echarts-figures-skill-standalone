@@ -285,7 +285,7 @@ function writeSvgPage(svg, htmlPath, width, height) {
   fs.writeFileSync(htmlPath, html, 'utf8');
 }
 
-function renderSsr({ runtime, option, theme, width, height, svgPath, htmlPath }) {
+function renderSsr({ runtime, option, theme, width, height, svgPath, htmlPath, writeSvgFile }) {
   const echarts = require(runtime);
   registerStatTransforms(echarts);
   const chart = echarts.init(null, theme || null, {
@@ -298,8 +298,10 @@ function renderSsr({ runtime, option, theme, width, height, svgPath, htmlPath })
     chart.setOption(option, { notMerge: true });
     const svg = chart.renderToSVGString();
     if (!svg || !svg.includes('<svg')) throw new Error('ECharts returned an empty SVG');
-    fs.mkdirSync(path.dirname(svgPath), { recursive: true });
-    fs.writeFileSync(svgPath, svg, 'utf8');
+    if (writeSvgFile) {
+      fs.mkdirSync(path.dirname(svgPath), { recursive: true });
+      fs.writeFileSync(svgPath, svg, 'utf8');
+    }
     writeSvgPage(svg, htmlPath, width, height);
     return svg.length;
   } finally {
@@ -548,7 +550,8 @@ async function main() {
         width,
         height,
         svgPath,
-        htmlPath
+        htmlPath,
+        writeSvgFile: args.svg
       });
       console.log(`[theme] ${themeInfo.name}  [canvas] ${width}x${height} css px  [scale] ${scale}  [mode] ssr`);
       if (args.svg) console.log(`[svg] ${svgPath} (${svgBytes} bytes)`);
