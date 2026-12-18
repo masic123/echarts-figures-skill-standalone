@@ -6,7 +6,7 @@ description: 为论文、PPT、汇报和报告推荐并绘制 ECharts 图表：�
 # masic-echarts-skill — 选对图，再画好图
 
 基于 Apache ECharts 6.1.0 的选图 + 制图 skill。运行时已打包，无需联网安装依赖。
-下文 `<skill>` 指加载本 skill 时给出的 Base directory（通常是 `~/.dsh/skills/masic-echarts-skill`）。
+下文 `<skill>` 指本 skill 所在目录（即包含这份 `SKILL.md` 的目录；如果加载工具给出了 Base directory，以它为准）。
 
 ## 两条铁律
 

@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-这是一个标准的 `SKILL.md` 技能包（可用于 DeepSeek Harness 等支持 Agent Skills 的 Agent 环境）：
+这是一个通用的 `SKILL.md` 技能包，不绑定任何特定 Agent 或模型。支持 Agent Skills 的工具可以直接发现它；不支持 skill 自动发现的其他 Agent，也可以直接读取 `SKILL.md` 按工作流执行，或只使用其中的 Node 渲染器。
 
 - 🎯 **需求 → 图型推荐**：按“比较 / 趋势 / 构成 / 分布 / 相关 / 排名 / 流向 / 地理 / 层级”给出首选、备选和理由，并提醒误导红线。
 - 🖼️ **论文 / PPT / 报告三套主题**：色盲安全色板、字号与画布规范、中英文字体栈。
@@ -36,28 +36,22 @@
 
 ## 安装
 
-### 方式 A：作为 DSH 用户级 skill
+### 1. 克隆
 
 ```bash
-git clone https://github.com/masic123/masic-echarts-skill.git \
-  ~/.dsh/skills/masic-echarts-skill
+git clone https://github.com/masic123/masic-echarts-skill.git masic-echarts-skill
 ```
 
-Windows PowerShell：
+### 2. 接入你的 Agent（任选其一）
 
-```powershell
-git clone https://github.com/masic123/masic-echarts-skill.git "$env:USERPROFILE\.dsh\skills\masic-echarts-skill"
-```
+- **支持 `SKILL.md` / Agent Skills 的 Agent**：把整个目录放进它约定的用户级或项目级 skills 目录即可。
+  不同工具的目录约定不同，按其文档操作。skill 标识名来自 `SKILL.md` 的 `name: masic-echarts-skill`，请保持该字段不变。
+- **任意能读文件并执行命令的 Agent**：把目录放在任意位置，告诉它
+  “请阅读 `<路径>/masic-echarts-skill/SKILL.md`，严格按其工作流完成我的画图请求”。它就能按
+  “需求 → 推荐图型 → 设计 → 渲染 → 看图质检 → 交付”的流程工作。
+- **手动 / 脚本调用**：不经过 Agent，直接运行 `node scripts/render-chart.cjs ...` 也可以。
 
-新建一个 Session（或等技能目录的变更被自动发现）后，skill 名称为 `masic-echarts-skill`。
-也可以克隆到任意目录后把整个文件夹复制/软链接到 `~/.dsh/skills/masic-echarts-skill`。
-
-### 方式 B：项目级 skill
-
-把本仓库放到项目的 `.dsh/skills/masic-echarts-skill`（或使用的 Agent 约定的 skills 目录）即可。
-在其他 Agent Skills 兼容工具中，可把本目录放到该工具约定的用户级或项目级 skills 目录，
-保持 `SKILL.md` 的 `name: masic-echarts-skill` 不变（例如常见约定为 `~/.claude/skills/masic-echarts-skill`，
-以你所用版本的文档为准）。
+整个 skill 不调用任何宿主专有 API，核心只是普通文件（Markdown + Node 脚本 + 打包的 ECharts 运行时）。
 
 ### 环境要求
 

@@ -1,6 +1,6 @@
 {
   "name": "masic-echarts-skill",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "An Agent Skill that recommends suitable chart types and renders publication-quality ECharts figures for papers, slides, and reports.",
   "license": "MIT",
   "keywords": [
