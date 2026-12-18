@@ -98,10 +98,15 @@ node "<skill>/scripts/render-chart.cjs" \
   --option "<skill>/assets/examples/paper-grouped-bar.option.cjs" \
   --out ./figures/paper-grouped-bar.png --scale 3
 
-# PPT：浏览器模式（liquidFill 等扩展会自动切换）
+# PPT：16:9 主图（内置折线图，SSR）
 node "<skill>/scripts/render-chart.cjs" \
   --option "<skill>/assets/examples/ppt-line-highlight.option.cjs" \
   --out ./figures/ppt-line-highlight.png --scale 2
+
+# 扩展图：自动切到浏览器/canvas 模式（liquidFill 等，PNG only）
+node "<skill>/scripts/render-chart.cjs" \
+  --option "<skill>/assets/examples/report-liquidfill.option.cjs" \
+  --out ./figures/report-liquidfill.png --scale 2
 
 node "<skill>/scripts/render-chart.cjs" --help
 ```

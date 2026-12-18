@@ -522,8 +522,17 @@ async function main() {
     option = Object.assign({}, option, { animation: false });
   }
   const background = option.backgroundColor;
-  const transparent = !!args.transparent ||
-    background === 'transparent' || background === 'none' || background === 'rgba(0,0,0,0)';
+  const backgroundIsTransparent = typeof background === 'string' && (
+    background === 'transparent' ||
+    background === 'none' ||
+    /^rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)$/i.test(background)
+  );
+  const transparent = !!args.transparent || backgroundIsTransparent;
+  if (args.transparent) {
+    // Theme defaults (paper/ppt/report) set backgroundColor:'#ffffff'. The CLI flag
+    // must override that, otherwise ECharts still paints an opaque white SVG/Canvas.
+    option = Object.assign({}, option, { backgroundColor: 'transparent' });
+  }
 
   const outArg = args.out || path.join(
     path.dirname(optionPath),

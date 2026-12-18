@@ -54,7 +54,12 @@ node "<skill>/scripts/render-chart.cjs" \
     data: [68,71,76,79,84,88,92].map((v, i, a) => ({
       value: v,
       itemStyle: { color: i === a.length - 1 ? '#1F5FA8' : '#B7C4D3' },
-      label: { show: true, position: 'right', color: '#475569', formatter: '{c}' }
+      label: {
+        show: true, position: 'insideLeft', distance: 12,
+        fontWeight: i === a.length - 1 ? 'bold' : 'normal',
+        color: i === a.length - 1 ? '#ffffff' : '#1e293b',
+        formatter: '{c}'
+      }
     })),
     markLine: {
       symbol: 'none', lineStyle: { type: 'dashed', color: '#E07B39' },
@@ -66,6 +71,7 @@ node "<skill>/scripts/render-chart.cjs" \
 ```
 - y 轴 `data` 按**从小到大**放，ECharts 从下往上画；这样第一项在底部、最大值在顶部。
 - 想要前几名高亮：`itemStyle.color` 函数或逐项对象；不要给每个柱不同颜色。
+- 叠加均值虚线时，右侧数值标签可能被虚线穿过；本示例把数值标签放在 `insideLeft`（或加白底）避开。
 
 ## 3. 折线图 + 重点标注（PPT 叙事）
 
@@ -77,20 +83,23 @@ node "<skill>/scripts/render-chart.cjs" \
   xAxis: { type: 'category', boundaryGap: false, data: ['2024 Q1','2024 Q2','2024 Q3','2024 Q4','2025 Q1'] },
   yAxis: { type: 'value', min: 0, max: 120, name: '百万元', nameTextStyle: { padding: [0,0,8,0] } },
   series: [
-    { name: '订阅收入', type: 'line', showSymbol: true, symbolSize: 7,
-      symbol: 'circle', data: [42,48,55,63,72], lineStyle: { width: 5, color: '#2563EB' },
+    { name: '订阅收入', type: 'line', showSymbol: true, symbolSize: 7, symbol: 'circle',
+      data: [42,48,55,63,72].map((v, i) => i === 3
+        ? { value: v, label: { show: true, position: 'top', distance: 12, fontSize: 15,
+                               color: '#64748B', formatter: '2024 Q4 起反超' } }
+        : v),
+      lineStyle: { width: 5, color: '#2563EB' },
       itemStyle: { color: '#2563EB' }, areaStyle: { color: 'rgba(37,99,235,0.12)' },
       endLabel: { show: true, formatter: '{c}', color: '#2563EB', fontSize: 22, fontWeight: 'bold' } },
     { name: '硬件销售', type: 'line', showSymbol: false, data: [64,62,61,59,57],
       lineStyle: { width: 3, color: '#94A3B8', type: 'dashed' }, itemStyle: { color: '#94A3B8' } }
-  ],
-  graphic: [{ type: 'text', left: 830, top: 266, style: { text: '2024 Q4 起反超', fill: '#64748B', fontSize: 15 } }]
+  ]
 }
 ```
 - 重点系列粗+彩色+淡填充；背景系列细+灰+虚线。
 - 静态图标注：`endLabel`、最后一个点 `label`、`markPoint`/`markLine`/`graphic` 都可用；
   注意 `showSymbol:false` 时数据项级 `label` 可能不显示。
-- `graphic` 的位置按像素写死，换宽度后要重新检查。
+- 注释优先绑定到数据（数据点 `label`、`markPoint`、`markLine`）；`graphic` 的位置按像素写死，换宽度后要重新检查。
 
 ## 4. 100% 堆叠条形图（类别多/多时点占比）
 
