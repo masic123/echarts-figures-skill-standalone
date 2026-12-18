@@ -1,6 +1,6 @@
 {
-  "name": "echarts-figures-skill",
-  "version": "1.0.1",
+  "name": "masic-echarts-skill",
+  "version": "1.0.2",
   "description": "An Agent Skill that recommends suitable chart types and renders publication-quality ECharts figures for papers, slides, and reports.",
   "license": "MIT",
   "keywords": [
@@ -13,9 +13,9 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/masic123/echarts-figures-skill.git"
+    "url": "https://github.com/masic123/masic-echarts-skill.git"
   },
-  "homepage": "https://github.com/masic123/echarts-figures-skill",
+  "homepage": "https://github.com/masic123/masic-echarts-skill",
   "bin": {
     "echarts-render": "scripts/render-chart.cjs"
   },

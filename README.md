@@ -1,4 +1,4 @@
-# ECharts Figures Skill
+# masic-echarts-skill
 
 > 给 AI Agent 用的 **ECharts 选图 + 制图** skill：先根据用户的数据和沟通目标**推荐合适的图型**，再用 Apache ECharts 6.1.0 画出论文 / PPT / 报告可用的图。
 
@@ -39,24 +39,24 @@
 ### 方式 A：作为 DSH 用户级 skill
 
 ```bash
-git clone https://github.com/masic123/echarts-figures-skill.git \
-  ~/.dsh/skills/echarts-figures
+git clone https://github.com/masic123/masic-echarts-skill.git \
+  ~/.dsh/skills/masic-echarts-skill
 ```
 
 Windows PowerShell：
 
 ```powershell
-git clone https://github.com/masic123/echarts-figures-skill.git "$env:USERPROFILE\.dsh\skills\echarts-figures"
+git clone https://github.com/masic123/masic-echarts-skill.git "$env:USERPROFILE\.dsh\skills\masic-echarts-skill"
 ```
 
-新建一个 Session（或等技能目录的变更被自动发现）后，skill 名称为 `echarts-figures`。
-也可以克隆到任意目录后把整个文件夹复制/软链接到 `~/.dsh/skills/echarts-figures`。
+新建一个 Session（或等技能目录的变更被自动发现）后，skill 名称为 `masic-echarts-skill`。
+也可以克隆到任意目录后把整个文件夹复制/软链接到 `~/.dsh/skills/masic-echarts-skill`。
 
 ### 方式 B：项目级 skill
 
-把本仓库放到项目的 `.dsh/skills/echarts-figures`（或使用的 Agent 约定的 skills 目录）即可。
+把本仓库放到项目的 `.dsh/skills/masic-echarts-skill`（或使用的 Agent 约定的 skills 目录）即可。
 在其他 Agent Skills 兼容工具中，可把本目录放到该工具约定的用户级或项目级 skills 目录，
-保持 `SKILL.md` 的 `name: echarts-figures` 不变（例如常见约定为 `~/.claude/skills/echarts-figures`，
+保持 `SKILL.md` 的 `name: masic-echarts-skill` 不变（例如常见约定为 `~/.claude/skills/masic-echarts-skill`，
 以你所用版本的文档为准）。
 
 ### 环境要求
@@ -121,7 +121,7 @@ node scripts/render-chart.cjs \
 ## 目录结构
 
 ```
-echarts-figures/
+masic-echarts-skill/
 ├── SKILL.md                     # Agent 读取的主指令（含工作流与铁律）
 ├── README.md
 ├── LICENSE                      # MIT（本项目）

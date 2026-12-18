@@ -1,12 +1,12 @@
 ---
-name: echarts-figures
+name: masic-echarts-skill
 description: 为论文、PPT、汇报和报告推荐并绘制 ECharts 图表：根据数据形状与沟通目标选出合适图型，再用本地 ECharts 6.1.0 产出出版级 SVG/PNG（扩展图支持 3D、水球图、词云）。当用户要画图、选图、美化图表、做论文配图、答辩或汇报图表时使用。
 ---
 
-# ECharts Figures — 选对图，再画好图
+# masic-echarts-skill — 选对图，再画好图
 
 基于 Apache ECharts 6.1.0 的选图 + 制图 skill。运行时已打包，无需联网安装依赖。
-下文 `<skill>` 指加载本 skill 时给出的 Base directory（通常是 `~/.dsh/skills/echarts-figures`）。
+下文 `<skill>` 指加载本 skill 时给出的 Base directory（通常是 `~/.dsh/skills/masic-echarts-skill`）。
 
 ## 两条铁律
 
