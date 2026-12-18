@@ -1,0 +1,65 @@
+{
+  "color": ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#6B7280"],
+  "backgroundColor": "#ffffff",
+  "textStyle": {
+    "fontFamily": "\"Times New Roman\", \"SimSun\", \"Songti SC\", serif",
+    "color": "#1F2937",
+    "fontSize": 12
+  },
+  "title": {
+    "textStyle": {
+      "fontFamily": "\"Times New Roman\", \"SimSun\", \"Songti SC\", serif",
+      "fontSize": 15,
+      "fontWeight": "bold",
+      "color": "#111827"
+    },
+    "subtextStyle": {
+      "fontFamily": "\"Times New Roman\", \"SimSun\", \"Songti SC\", serif",
+      "fontSize": 11,
+      "color": "#4B5563"
+    }
+  },
+  "legend": {
+    "itemWidth": 16,
+    "itemHeight": 8,
+    "itemGap": 14,
+    "textStyle": {"fontSize": 12, "color": "#1F2937"}
+  },
+  "grid": {"left": 12, "right": 16, "top": 36, "bottom": 12, "containLabel": true},
+  "categoryAxis": {
+    "axisLine": {"show": true, "lineStyle": {"color": "#374151", "width": 1}},
+    "axisTick": {"show": false},
+    "axisLabel": {"fontSize": 12, "color": "#374151", "margin": 8, "hideOverlap": true},
+    "splitLine": {"show": false},
+    "splitArea": {"show": false}
+  },
+  "valueAxis": {
+    "axisLine": {"show": false},
+    "axisTick": {"show": false},
+    "axisLabel": {"fontSize": 12, "color": "#374151", "margin": 8},
+    "splitLine": {"show": true, "lineStyle": {"color": "#DCE2EA", "width": 1}},
+    "splitArea": {"show": false}
+  },
+  "logAxis": {
+    "axisLine": {"show": false},
+    "axisTick": {"show": false},
+    "axisLabel": {"fontSize": 12, "color": "#374151", "margin": 8},
+    "splitLine": {"show": true, "lineStyle": {"color": "#DCE2EA", "width": 1}},
+    "splitArea": {"show": false}
+  },
+  "timeAxis": {
+    "axisLine": {"show": true, "lineStyle": {"color": "#374151", "width": 1}},
+    "axisTick": {"show": false},
+    "axisLabel": {"fontSize": 12, "color": "#374151", "margin": 8, "hideOverlap": true},
+    "splitLine": {"show": false},
+    "splitArea": {"show": false}
+  },
+  "line": {"symbol": "circle", "symbolSize": 5, "lineStyle": {"width": 2}},
+  "bar": {"barMaxWidth": 26, "itemStyle": {"borderRadius": [2, 2, 0, 0]}},
+  "scatter": {"symbolSize": 8},
+  "pie": {
+    "radius": ["0%", "68%"],
+    "itemStyle": {"borderColor": "#ffffff", "borderWidth": 1},
+    "label": {"fontSize": 12}
+  }
+}

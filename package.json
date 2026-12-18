@@ -1,0 +1,39 @@
+{
+  "name": "echarts-figures-skill",
+  "version": "1.0.0",
+  "description": "An Agent Skill that recommends suitable chart types and renders publication-quality ECharts figures for papers, slides, and reports.",
+  "license": "MIT",
+  "keywords": [
+    "agent-skill",
+    "echarts",
+    "data-visualization",
+    "academic-figures",
+    "presentation",
+    "chart-selection"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/masic123/echarts-figures-skill.git"
+  },
+  "homepage": "https://github.com/masic123/echarts-figures-skill",
+  "bin": {
+    "echarts-render": "scripts/render-chart.cjs"
+  },
+  "scripts": {
+    "render": "node scripts/render-chart.cjs",
+    "render:examples": "node scripts/render-examples.cjs",
+    "help": "node scripts/render-chart.cjs --help"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "references",
+    "scripts",
+    "assets"
+  ]
+}

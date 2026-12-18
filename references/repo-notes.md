@@ -1,0 +1,55 @@
+# 仓库依据与维护说明
+
+## 事实来源（生成此 skill 时）
+
+- **apache/echarts** `master`，版本 `6.1.0`，提交 `51b1f214ab522b2737f2833b43a55b42fa219dc2`（2026-12-16）
+- 图表类型：`src/export/charts.ts` → 23 种内置 series（见 `chart-catalog.md`）
+- 组件：`src/export/components.ts` → grid、polar、geo、singleAxis、parallel、calendar、
+  matrix、graphic、toolbox、tooltip、axisPointer、brush、title、timeline、markPoint、
+  markLine、markArea、legend、dataZoom、visualMap、thumbnail、aria、transform、dataset
+- 可选特性：`src/export/features.ts` → UniversalTransition、LabelLayout、AxisBreak、
+  LegacyGridContainLabel、ScatterJitter
+- 扩展：`extension-src/bmap/`（需要百度地图 JS SDK + ak，不随 skill 打包）、
+  `extension-src/dataTool/`（`gexf` 解析、`prepareBoxplotData`）
+- 构建/测试入口：`package.json` 的 `build`、`checktype`、`lint`、`test`、`dev`
+- 阅读笔记：主仓库的 `src/` 有 598 个文件、约 12.2 万行；此 skill 只基于图表导出面、
+  入口文件、扩展源码与文档，并不声称掌握全部核心实现。
+
+## 随 skill 打包的运行时
+
+| 文件 | 来源 | 版本 | 许可 |
+|---|---|---|---|
+| `assets/vendor/echarts.min.js` | apache/echarts `dist/echarts.min.js` | 6.1.0 | Apache-2.0 |
+| `assets/vendor/echarts-liquidfill.min.js` | ecomfe/echarts-liquidfill `dist` | 3.1.0 | BSD-3-Clause（见 licenses） |
+| `assets/vendor/echarts-wordcloud.min.js` | ecomfe/echarts-wordcloud `dist` | 2.1.0 | ISC；内含 wordcloud2.js（MIT） |
+| `assets/vendor/echarts-gl.min.js` | ecomfe/echarts-gl `dist` | 2.1.0 | BSD-3-Clause |
+| `assets/vendor/ecStat.js` | ecomfe/echarts-stat `dist/ecStat.js` | 1.2.0 | BSD |
+
+许可文本位于 `assets/vendor/licenses/`。本 skill 自己的脚本、文档与示例采用 MIT（见根目录 `LICENSE`）。
+
+## 更新方法
+
+1. 用新的 `apache/echarts/dist/echarts.min.js` 覆盖 `assets/vendor/echarts.min.js`（或临时用
+   `--runtime <你的仓库>/dist/echarts.min.js` 验证新版本）。
+2. 更新扩展时重新复制对应的 `dist/*.min.js` / `ecStat.js`，并对照上游 README 检查 API 变化。
+3. 改 `assets/themes/*.json` 时，分别用 `paper-grouped-bar`、`ppt-line-highlight`、
+   `report-ranked-bar` 渲染一遍并打开 PNG 检查。
+4. 改 `scripts/render-chart.cjs` 后，至少跑 `--help` 与 examples 中的代表用例。
+
+## 已验证的冒烟测试（生成时）
+
+- `paper-grouped-bar`：SSR → SVG（680×380）→ PNG 2040×1140（scale 3），中文/英文混排正常
+- `ppt-line-highlight`：SSR → SVG → PNG 2560×1440（scale 2），主题色/字号/标注正常
+- `report-ranked-bar`：SSR → SVG → PNG 2200×1240，横向条形、均值线正常
+- `report-liquidfill`：浏览器 canvas → PNG 2000×920；水球与 3 个 KPI 指标正常
+- `ppt-wordcloud`：浏览器 canvas → PNG 2200×1120；中文词云正常
+- `ppt-bar3d`：浏览器 + 软件 WebGL → PNG 2000×1240；bar3D 正常
+- `ecStat:histogram` dataset transform：SSR → PNG 正常，分箱/频数正确
+- 内置 ECharts 6.1.0 + liquidfill 3.1.0 / wordcloud 2.1.0 / echarts-gl 2.1.0 的兼容性为
+  实测通过；liquidfill/wordcloud 上游 peerDependencies 仍写 ECharts 5，若遇 bug 请以上游为准。
+
+## 不做什么
+
+- 不编造数据或统计显著性；示例数据一律标“示例数据”。
+- 不把 `tooltip`/`dataZoom` 等交互能力当作静态图片的一部分。
+- 不保证 ECharts 的所有 option 都在 SSR 下逐一验证；有疑问时先渲染、看 PNG、改 option。

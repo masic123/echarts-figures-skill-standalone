@@ -1,0 +1,65 @@
+{
+  "color": ["#2563EB", "#F97316", "#10B981", "#8B5CF6", "#E11D48", "#0EA5E9", "#F59E0B", "#64748B"],
+  "backgroundColor": "#ffffff",
+  "textStyle": {
+    "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Segoe UI\", sans-serif",
+    "color": "#0F172A",
+    "fontSize": 18
+  },
+  "title": {
+    "textStyle": {
+      "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Segoe UI\", sans-serif",
+      "fontSize": 26,
+      "fontWeight": "bold",
+      "color": "#0F172A"
+    },
+    "subtextStyle": {
+      "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Segoe UI\", sans-serif",
+      "fontSize": 15,
+      "color": "#64748B"
+    }
+  },
+  "legend": {
+    "itemWidth": 22,
+    "itemHeight": 12,
+    "itemGap": 24,
+    "textStyle": {"fontSize": 17, "color": "#334155"}
+  },
+  "grid": {"left": 24, "right": 40, "top": 108, "bottom": 28, "containLabel": true},
+  "categoryAxis": {
+    "axisLine": {"show": true, "lineStyle": {"color": "#94A3B8", "width": 1.5}},
+    "axisTick": {"show": false},
+    "axisLabel": {"fontSize": 16, "color": "#334155", "margin": 12, "hideOverlap": true},
+    "splitLine": {"show": false},
+    "splitArea": {"show": false}
+  },
+  "valueAxis": {
+    "axisLine": {"show": false},
+    "axisTick": {"show": false},
+    "axisLabel": {"fontSize": 16, "color": "#334155", "margin": 12},
+    "splitLine": {"show": true, "lineStyle": {"color": "#E2E8F0", "width": 1.5}},
+    "splitArea": {"show": false}
+  },
+  "logAxis": {
+    "axisLine": {"show": false},
+    "axisTick": {"show": false},
+    "axisLabel": {"fontSize": 16, "color": "#334155", "margin": 12},
+    "splitLine": {"show": true, "lineStyle": {"color": "#E2E8F0", "width": 1.5}},
+    "splitArea": {"show": false}
+  },
+  "timeAxis": {
+    "axisLine": {"show": true, "lineStyle": {"color": "#94A3B8", "width": 1.5}},
+    "axisTick": {"show": false},
+    "axisLabel": {"fontSize": 16, "color": "#334155", "margin": 12, "hideOverlap": true},
+    "splitLine": {"show": false},
+    "splitArea": {"show": false}
+  },
+  "line": {"symbol": "circle", "symbolSize": 7, "lineStyle": {"width": 4}},
+  "bar": {"barMaxWidth": 46, "itemStyle": {"borderRadius": [4, 4, 0, 0]}},
+  "scatter": {"symbolSize": 11},
+  "pie": {
+    "radius": ["0%", "68%"],
+    "itemStyle": {"borderColor": "#ffffff", "borderWidth": 2},
+    "label": {"fontSize": 17}
+  }
+}
