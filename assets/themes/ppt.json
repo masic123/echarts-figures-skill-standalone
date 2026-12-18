@@ -2,19 +2,19 @@
   "color": ["#2563EB", "#F97316", "#10B981", "#8B5CF6", "#E11D48", "#0EA5E9", "#F59E0B", "#64748B"],
   "backgroundColor": "#ffffff",
   "textStyle": {
-    "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Segoe UI\", sans-serif",
+    "fontFamily": "'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Segoe UI', sans-serif",
     "color": "#0F172A",
     "fontSize": 18
   },
   "title": {
     "textStyle": {
-      "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Segoe UI\", sans-serif",
+      "fontFamily": "'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Segoe UI', sans-serif",
       "fontSize": 26,
       "fontWeight": "bold",
       "color": "#0F172A"
     },
     "subtextStyle": {
-      "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Segoe UI\", sans-serif",
+      "fontFamily": "'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Segoe UI', sans-serif",
       "fontSize": 15,
       "color": "#64748B"
     }

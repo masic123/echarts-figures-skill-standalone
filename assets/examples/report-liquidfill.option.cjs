@@ -1,5 +1,5 @@
 // 示例：报告/驾驶舱 KPI 卡 —— 水球图（echarts-liquidfill 扩展，浏览器模式）。数据为示意数据。
-const font = '"Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif';
+const font = "'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif";
 
 function gauge(name, value, color, centerX) {
   return {
@@ -49,7 +49,8 @@ module.exports = {
       gauge('客户满意度', 0.92, '#7C5CBF', '80%')
     ],
     graphic: [
-      caption('交付准时率', 138),
+      // 5 个汉字的文本宽度约 85 px：left = 圆心 x（20%/50%/80% × 1000）− 42
+      caption('交付准时率', 158),
       caption('回款完成率', 458),
       caption('客户满意度', 758)
     ]

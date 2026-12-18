@@ -1,6 +1,6 @@
 {
   "name": "echarts-figures-skill",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "An Agent Skill that recommends suitable chart types and renders publication-quality ECharts figures for papers, slides, and reports.",
   "license": "MIT",
   "keywords": [

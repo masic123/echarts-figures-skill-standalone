@@ -168,7 +168,7 @@ const option = {
   }]
 }
 ```
-- 可调用 `echarts-dataTool` 的 `prepareBoxplotData(rawData)` 得到 `boxData` / `outliers` / `axisData`；或先自己算四分位数。
+- 可自己算四分位数；如需 `prepareBoxplotData(rawData)` 得到 `boxData` / `outliers` / `axisData`，可从 apache/echarts 仓库的 `dist/extension/dataTool.js` 引入（本 skill 未打包 dataTool）。
 - 中位数线要清楚；须线定义（1.5×IQR 或 min/max）写进题注。
 
 ## 8. 热力图 / 相关矩阵
@@ -198,13 +198,19 @@ const option = {
   xAxis: { type: 'category', name: '数值', nameLocation: 'middle', nameGap: 34 },
   yAxis: { type: 'value', name: '频数' },
   grid: { left: 24, right: 28, top: 110, bottom: 36, containLabel: true },
-  series: [{ type: 'bar', datasetIndex: 1, barCategoryGap: '4%',
-    label: { show: true, position: 'top' } }]
+  series: [{
+    type: 'bar', datasetIndex: 1,
+    barWidth: '100%', barMaxWidth: null, barCategoryGap: '0%',   // 覆盖主题的 barMaxWidth
+    itemStyle: { borderColor: '#ffffff', borderWidth: 1 },
+    label: { show: true, position: 'top' }
+  }]
 }
 ```
 - 输出行：`[MeanOfV0V1, VCount, V0, V1, DisplayableName]`，默认 x 用均值、y 用频数。
   要显示区间名就加对应 `encode` 或 `axisLabel.formatter`。`method` 可选 `squareRoot | scott | freedmanDiaconis | sturges`。
-- 真直方图各箱应连续，`barCategoryGap` 用 `'0%'`–`'4%'`。
+- 直方图各箱应**连续**。三套主题为了普通柱图美观设置了 `bar.barMaxWidth`，若不覆盖会把直方图
+  压成间距很大的细柱；所以系列里必须显式写 `barMaxWidth: null`（或足够大的数）并配
+  `barWidth:'100%'`、`barCategoryGap:'0%'`，再用 1px 白边区分相邻箱。
 
 ## 10. 常用注释
 
@@ -231,6 +237,60 @@ dataset: [{ source: rows }]                      // rows 为二维数组或对�
 grid: { left: 64, right: 16, top: 50, bottom: 30, containLabel: true }
 legend: { top: 0, left: 'center', icon: 'roundRect', itemGap: 14 }
 ```
+
+## 12. 论文分组柱 + mean ± std 误差条 + 黑白纹理
+
+这是一个在 SSR（SVG/PNG）下实际跑通过的完整组合：主题柱图 + `custom` 系列画误差条，
+再用 `aria.decal` 自动生成黑白打印也能区分的柱体纹理。把数据换成你的即可。
+
+```js
+const datasets = ['SST-2', 'MNLI', 'QNLI', 'RTE'];
+const methods = [
+  { name: 'Baseline',    mean: [82.4, 76.1, 80.5, 65.2], std: [1.1, 1.4, 1.2, 2.3] },
+  { name: 'Transformer', mean: [86.8, 81.3, 85.1, 71.6], std: [0.9, 1.1, 1.0, 1.9] },
+  { name: 'Ours',        mean: [90.2, 85.4, 88.7, 76.8], std: [0.7, 0.8, 0.9, 1.5] }
+];
+const gap = '18%', categoryGap = '34%';
+
+const errorSeries = methods.map((m, seriesIdx) => ({
+  type: 'custom', name: m.name, silent: true, z: 10,
+  renderItem(params, api) {
+    const catIdx = api.value(0), low = api.value(1), high = api.value(2);
+    // 与下面 bar 系列的 barGap / barCategoryGap / count 保持一致，才能对准柱子中心
+    const layout = api.barLayout({ barGap: gap, barCategoryGap: categoryGap, count: methods.length });
+    const x = api.coord([catIdx, high])[0] + layout[seriesIdx].offsetCenter;
+    const yHigh = api.coord([catIdx, high])[1];
+    const yLow = api.coord([catIdx, low])[1];
+    const cap = 3.5;
+    const line = (x1, y1, x2, y2) =>
+      ({ type: 'line', shape: { x1, y1, x2, y2 }, style: { stroke: '#111827', lineWidth: 1.2 } });
+    return { type: 'group', children: [
+      line(x, yHigh, x, yLow), line(x - cap, yHigh, x + cap, yHigh), line(x - cap, yLow, x + cap, yLow)
+    ] };
+  },
+  data: m.mean.map((v, i) => [i, +(v - m.std[i]).toFixed(2), +(v + m.std[i]).toFixed(2)])
+}));
+
+module.exports = {
+  width: 680, height: 380, theme: 'paper',
+  option: {
+    aria: { enabled: true, decal: { show: true } },              // 黑白打印的纹理
+    legend: { top: 4, left: 'center', icon: 'roundRect', data: methods.map(m => m.name) },
+    grid: { left: 66, right: 18, top: 52, bottom: 42, containLabel: true },
+    xAxis: { type: 'category', name: '数据集', nameLocation: 'middle', nameGap: 28,
+             data: datasets, axisLabel: { interval: 0 } },
+    yAxis: { type: 'value', min: 0, max: 100, name: 'Macro-F1 (%)' },
+    series: [
+      ...methods.map(m => ({ name: m.name, type: 'bar', barGap: gap, barCategoryGap: categoryGap, data: m.mean })),
+      ...errorSeries
+    ]
+  }
+};
+```
+
+- `api.barLayout` 的 `count` 与柱系列的 gap 参数必须和实际柱图一致，否则误差条会偏位。
+- `custom` 的 `data` 用 `[类别索引, 下限, 上限]`，这里示例是均值 ± 标准差；箱线/置信区间同理。
+- 更严谨的论文要写清是 SD 还是 95% CI；本示例的 `std` 是示意数据。
 
 更多可运行完整文件：
 - `assets/examples/paper-grouped-bar.option.cjs`

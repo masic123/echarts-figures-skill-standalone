@@ -2,19 +2,19 @@
   "color": ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#6B7280"],
   "backgroundColor": "#ffffff",
   "textStyle": {
-    "fontFamily": "\"Times New Roman\", \"SimSun\", \"Songti SC\", serif",
+    "fontFamily": "'Times New Roman', 'SimSun', 'Songti SC', serif",
     "color": "#1F2937",
     "fontSize": 12
   },
   "title": {
     "textStyle": {
-      "fontFamily": "\"Times New Roman\", \"SimSun\", \"Songti SC\", serif",
+      "fontFamily": "'Times New Roman', 'SimSun', 'Songti SC', serif",
       "fontSize": 15,
       "fontWeight": "bold",
       "color": "#111827"
     },
     "subtextStyle": {
-      "fontFamily": "\"Times New Roman\", \"SimSun\", \"Songti SC\", serif",
+      "fontFamily": "'Times New Roman', 'SimSun', 'Songti SC', serif",
       "fontSize": 11,
       "color": "#4B5563"
     }

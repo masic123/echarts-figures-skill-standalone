@@ -24,7 +24,7 @@
 | `funnel` | 漏斗图 | 阶段转化、流失 | `sort:'descending'`; `label.formatter` 标人数与转化率；漏斗宽度应与真实数量比例一致 |
 | `parallel` | 平行坐标 | 多变量比较 | `parallelAxis` 每维独立尺度；线条多时降透明度/高亮 |
 | `sankey` | 桑基图 | 多对多流向、能量/预算/流量 | 节点名称唯一；`layoutIterations`；数据是有向的 `{source,target,value}` |
-| `boxplot` | 箱线图 | 多组分布对比 | 数据项 `[min, Q1, median, Q3, max]`；可用 `dataTool.prepareBoxplotData` 预处理或自己算分位数 |
+| `boxplot` | 箱线图 | 多组分布对比 | 数据项 `[min, Q1, median, Q3, max]`；可自己算分位数，或用 ECharts 仓库 `dist/extension/dataTool.js` 的 `prepareBoxplotData`（本 skill 未打包） |
 | `candlestick` | K 线图 | OHLC 金融数据 | 数据序 `[open, close, low, high]`；常配成交量柱、均线 |
 | `lines` | 路径图 | 地图/经纬度路线 | 配 `coordinateSystem:'geo'` 或 `'cartesian2d'`；可配 `effect` 轨迹（静态无意义） |
 | `heatmap` | 热力图 | 矩阵、相关矩阵、二维密度 | 需要 `visualMap` 颜色映射；必须提供颜色图例；带坐标轴或 geo |

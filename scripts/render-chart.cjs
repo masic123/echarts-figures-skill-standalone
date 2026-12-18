@@ -58,6 +58,7 @@ Options:
                       everything else -> SSR.
   --svg-only          Do not take a PNG screenshot.
   --png-only          Do not write the SVG (SSR mode).
+  --transparent       Transparent background for the PNG (and SVG page wrapper).
   --runtime <file>    Override ECharts UMD bundle (default: bundled echarts.min.js).
   --chrome <file>     Override Chrome/Edge executable (or set CHROME_PATH).
   --help              Show this help.
@@ -66,7 +67,8 @@ Notes:
   * SSR mode injects animation:false and only covers built-in ECharts series.
   * Browser mode uses the bundled extension builds; GL charts additionally enable
     software WebGL, so they also work in headless environments without a GPU.
-  * Extension charts currently produce PNG only.
+  * Extension charts currently produce PNG only; --svg-only with them is an error.
+  * --transparent (or option.backgroundColor set to transparent) makes PNG alpha transparent.
 `;
 
 function parseArgs(argv) {
@@ -82,6 +84,8 @@ function parseArgs(argv) {
       out.png = false;
     } else if (arg === '--png-only') {
       out.svg = false;
+    } else if (arg === '--transparent') {
+      out.transparent = true;
     } else if (arg.startsWith('--')) {
       const key = arg.slice(2);
       if (!valueOpts.has(key)) {
@@ -203,7 +207,7 @@ function pngDimensions(buffer) {
   return null;
 }
 
-function takeScreenshot({ htmlPath, pngPath, width, height, scale, chromePath, webgl }) {
+function takeScreenshot({ htmlPath, pngPath, width, height, scale, chromePath, webgl, transparent }) {
   const chrome = findChrome(chromePath);
   if (!chrome) {
     throw new Error(
@@ -234,6 +238,7 @@ function takeScreenshot({ htmlPath, pngPath, width, height, scale, chromePath, w
   } else {
     flags.push('--disable-gpu');
   }
+  if (transparent) flags.push('--default-background-color=00000000');
   flags.push(pathToFileURL(htmlPath).href);
 
   let result;
@@ -273,11 +278,32 @@ function registerStatTransforms(echarts) {
   }
 }
 
-function writeSvgPage(svg, htmlPath, width, height) {
+function sanitizeSvgFontFamilyQuotes(svg) {
+  // ECharts 6.1's SSR output does not escape double quotes inside style="...".
+  // A fontFamily like "Times New Roman", serif therefore produces invalid XML.
+  // Convert those font-family declarations to CSS single quotes as a safety net.
+  return svg.replace(/font-family:([^;]*);/g, (match, families) => {
+    if (families.indexOf('"') === -1) return match;
+    return 'font-family:' + families.replace(/"/g, "'") + ';';
+  });
+}
+
+function svgHasUnsafeQuotes(svg) {
+  const tagRe = /<[^>]*>/g;
+  let tag;
+  while ((tag = tagRe.exec(svg))) {
+    const withoutQuotedAttrs = tag[0].replace(/\s+[A-Za-z_:][-A-Za-z0-9_.:]*\s*=\s*"[^"]*"/g, ' ');
+    if (withoutQuotedAttrs.includes('"')) return true;
+  }
+  return false;
+}
+
+function writeSvgPage(svg, htmlPath, width, height, transparent) {
+  const background = transparent ? 'transparent' : '#ffffff';
   const html = [
     '<!doctype html>',
     '<html><head><meta charset="utf-8">',
-    '<style>html,body{margin:0;padding:0;background:#ffffff;overflow:hidden}svg{display:block}</style>',
+    `<style>html,body{margin:0;padding:0;background:${background};overflow:hidden}svg{display:block}</style>`,
     '</head><body>',
     svg,
     '</body></html>'
@@ -285,7 +311,7 @@ function writeSvgPage(svg, htmlPath, width, height) {
   fs.writeFileSync(htmlPath, html, 'utf8');
 }
 
-function renderSsr({ runtime, option, theme, width, height, svgPath, htmlPath, writeSvgFile }) {
+function renderSsr({ runtime, option, theme, width, height, svgPath, htmlPath, writeSvgFile, transparent }) {
   const echarts = require(runtime);
   registerStatTransforms(echarts);
   const chart = echarts.init(null, theme || null, {
@@ -296,13 +322,20 @@ function renderSsr({ runtime, option, theme, width, height, svgPath, htmlPath, w
   });
   try {
     chart.setOption(option, { notMerge: true });
-    const svg = chart.renderToSVGString();
+    let svg = chart.renderToSVGString();
     if (!svg || !svg.includes('<svg')) throw new Error('ECharts returned an empty SVG');
+    svg = sanitizeSvgFontFamilyQuotes(svg);
+    if (svgHasUnsafeQuotes(svg)) {
+      throw new Error(
+        'Generated SVG still contains unescaped quotes in an attribute. ' +
+        'Use single-quoted font family names (fontFamily) and avoid double quotes inside style strings.'
+      );
+    }
     if (writeSvgFile) {
       fs.mkdirSync(path.dirname(svgPath), { recursive: true });
       fs.writeFileSync(svgPath, svg, 'utf8');
     }
-    writeSvgPage(svg, htmlPath, width, height);
+    writeSvgPage(svg, htmlPath, width, height, transparent);
     return svg.length;
   } finally {
     chart.dispose();
@@ -343,8 +376,8 @@ function browserExpr(value, seen) {
   return out;
 }
 
-function writeBrowserPage({ htmlPath, option, theme, width, height, types, transformNeeded }) {
-  const echartsUrl = pathToFileURL(path.join(VENDOR_DIR, 'echarts.min.js')).href;
+function writeBrowserPage({ htmlPath, option, theme, width, height, types, transformNeeded, runtime, transparent }) {
+  const echartsUrl = pathToFileURL(runtime).href;
   const scripts = [echartsUrl];
   if (types.has('liquidFill')) scripts.push(pathToFileURL(path.join(VENDOR_DIR, 'echarts-liquidfill.min.js')).href);
   if (types.has('wordCloud')) scripts.push(pathToFileURL(path.join(VENDOR_DIR, 'echarts-wordcloud.min.js')).href);
@@ -391,7 +424,7 @@ function writeBrowserPage({ htmlPath, option, theme, width, height, types, trans
   const html = [
     '<!doctype html>',
     '<html><head><meta charset="utf-8">',
-    `<style>html,body{margin:0;padding:0;background:#ffffff;overflow:hidden}#chart{width:${width}px;height:${height}px}</style>`,
+    `<style>html,body{margin:0;padding:0;background:${transparent ? 'transparent' : '#ffffff'};overflow:hidden}#chart{width:${width}px;height:${height}px}</style>`,
     '</head><body>',
     '<div id="chart"></div>',
     scriptTags,
@@ -458,11 +491,20 @@ async function main() {
   let option;
   if (isDescriptor(loaded)) {
     option = loaded.option;
+    if (!explicitTheme && loaded.theme && loaded.theme !== themeInfo.name) {
+      const previousDims = themeInfo.dims;
+      themeInfo = resolveTheme(loaded.theme, cwd);
+      // If the caller did not choose a size, a theme returned by the descriptor
+      // (including a function export) must also select that theme's default canvas.
+      if (args.width === undefined && loaded.width === undefined && width === previousDims.width) {
+        width = themeInfo.dims.width;
+      }
+      if (args.height === undefined && loaded.height === undefined && height === previousDims.height) {
+        height = themeInfo.dims.height;
+      }
+    }
     if (args.width === undefined && loaded.width !== undefined) width = toPositiveInt(loaded.width, 'width');
     if (args.height === undefined && loaded.height !== undefined) height = toPositiveInt(loaded.height, 'height');
-    if (!explicitTheme && loaded.theme && loaded.theme !== themeInfo.name) {
-      themeInfo = resolveTheme(loaded.theme, cwd);
-    }
   } else {
     option = loaded;
   }
@@ -479,6 +521,9 @@ async function main() {
   if (option.animation !== false) {
     option = Object.assign({}, option, { animation: false });
   }
+  const background = option.backgroundColor;
+  const transparent = !!args.transparent ||
+    background === 'transparent' || background === 'none' || background === 'rgba(0,0,0,0)';
 
   const outArg = args.out || path.join(
     path.dirname(optionPath),
@@ -502,6 +547,12 @@ async function main() {
       '(or omit --mode and let auto choose).'
     );
   }
+  if (mode === 'browser' && !args.png) {
+    throw new Error(
+      'Extension charts (liquidFill / wordCloud / *3D / *GL) use the browser/canvas pipeline and can only write PNG. ' +
+      'Remove --svg-only and use the default output or --png-only; built-in chart types do support --svg-only.'
+    );
+  }
 
   const runtime = path.resolve(args.runtime || process.env.ECHARTS_RUNTIME || path.join(VENDOR_DIR, 'echarts.min.js'));
   if (!fs.existsSync(runtime)) throw new Error(`ECharts runtime not found: ${runtime}`);
@@ -521,7 +572,9 @@ async function main() {
         width,
         height,
         types,
-        transformNeeded
+        transformNeeded,
+        runtime,
+        transparent
       });
       if (args.png) {
         dims = takeScreenshot({
@@ -531,7 +584,8 @@ async function main() {
           height,
           scale,
           chromePath: args.chrome,
-          webgl: [...types].some(t => GL_TYPES.has(t))
+          webgl: [...types].some(t => GL_TYPES.has(t)),
+          transparent
         });
       }
       console.log(`[theme] ${themeInfo.name}  [canvas] ${width}x${height} css px  [scale] ${scale}  [mode] browser`);
@@ -551,7 +605,8 @@ async function main() {
         height,
         svgPath,
         htmlPath,
-        writeSvgFile: args.svg
+        writeSvgFile: args.svg,
+        transparent
       });
       console.log(`[theme] ${themeInfo.name}  [canvas] ${width}x${height} css px  [scale] ${scale}  [mode] ssr`);
       if (args.svg) console.log(`[svg] ${svgPath} (${svgBytes} bytes)`);
@@ -563,7 +618,8 @@ async function main() {
           height,
           scale,
           chromePath: args.chrome,
-          webgl: false
+          webgl: false,
+          transparent
         });
         const d = dims ? `${dims.width}x${dims.height}px` : `${width * scale}x${height * scale}px`;
         console.log(`[png] ${pngPath} (${d})`);

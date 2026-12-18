@@ -40,11 +40,11 @@ module.exports = {
           itemStyle: { color: i === scores.length - 1 ? '#1F5FA8' : '#B7C4D3' },
           label: {
             show: true,
-            position: 'right',
-            distance: 10,
+            position: 'insideLeft',
+            distance: 12,
             fontSize: 14,
             fontWeight: i === scores.length - 1 ? 'bold' : 'normal',
-            color: i === scores.length - 1 ? '#1F5FA8' : '#475569',
+            color: i === scores.length - 1 ? '#ffffff' : '#1e293b',
             formatter: '{c}'
           }
         })),

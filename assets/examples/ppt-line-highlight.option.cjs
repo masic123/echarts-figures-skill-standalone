@@ -42,8 +42,9 @@ module.exports = {
       {
         name: '订阅收入',
         type: 'line',
-        data: subscription.map((value, i) => i === last
-          ? {
+        data: subscription.map((value, i) => {
+          if (i === last) {
+            return {
               value,
               label: {
                 show: true,
@@ -54,8 +55,24 @@ module.exports = {
                 color: '#2563EB',
                 formatter: '{c}'
               }
-            }
-          : value),
+            };
+          }
+          if (i === 3) {
+            // 把注释绑在 2024 Q4 这个数据点上，改画布尺寸也不用重算像素坐标。
+            return {
+              value,
+              label: {
+                show: true,
+                position: 'top',
+                distance: 12,
+                fontSize: 15,
+                color: '#64748B',
+                formatter: '2024 Q4 起反超'
+              }
+            };
+          }
+          return value;
+        }),
         symbol: 'circle',
         symbolSize: 7,
         showSymbol: true,
@@ -70,11 +87,6 @@ module.exports = {
               { offset: 1, color: 'rgba(37, 99, 235, 0.01)' }
             ]
           }
-        },
-        markPoint: {
-          symbol: 'circle',
-          symbolSize: 6,
-          data: [{ coord: ['2024 Q4', 63] }]
         }
       },
       {
@@ -86,20 +98,6 @@ module.exports = {
         showSymbol: false,
         lineStyle: { width: 3, color: '#94A3B8', type: 'dashed' },
         itemStyle: { color: '#94A3B8' }
-      }
-    ],
-    graphic: [
-      {
-        type: 'text',
-        left: 830,
-        top: 266,
-        style: {
-          text: '2024 Q4 起反超',
-          fill: '#64748B',
-          fontSize: 15,
-          fontFamily: '"Microsoft YaHei", "PingFang SC", sans-serif'
-        },
-        z: 10
       }
     ]
   }

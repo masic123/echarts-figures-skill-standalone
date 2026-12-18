@@ -24,14 +24,26 @@
 
 | 主题 | 色板 | 字体栈（自动回退） | 气质 |
 |---|---|---|---|
-| `paper` | Okabe–Ito 色盲安全：`#0072B2` `#D55E00` `#009E73` `#CC79A7` `#E69F00` `#56B4E9` `#6B7280` | `"Times New Roman", "SimSun", "Songti SC", serif` | 克制、细线、轻网格、白底；适合期刊黑白/彩色打印 |
-| `ppt` | 高对比现代色：`#2563EB` `#F97316` `#10B981` `#8B5CF6` `#E11D48` `#0EA5E9` `#F59E0B` `#64748B` | `"Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", sans-serif` | 大字号、粗线、圆角柱；强调与叙事 |
+| `paper` | Okabe–Ito 色盲安全：`#0072B2` `#D55E00` `#009E73` `#CC79A7` `#E69F00` `#56B4E9` `#6B7280` | `'Times New Roman', 'SimSun', 'Songti SC', serif` | 克制、细线、轻网格、白底；适合期刊黑白/彩色打印 |
+| `ppt` | 高对比现代色：`#2563EB` `#F97316` `#10B981` `#8B5CF6` `#E11D48` `#0EA5E9` `#F59E0B` `#64748B` | `'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Segoe UI', sans-serif` | 大字号、粗线、圆角柱；强调与叙事 |
 | `report` | 商务低饱和：`#1F5FA8` `#E07B39` `#2A9D8F` `#8E6C8A` `#64748B` `#D4A017` `#3B82A0` | 同 `ppt` 的无衬线栈 | 均衡：有标题/副标题，适合内部分析报告 |
+
+**字体引号注意**：ECharts 6.1.0 的 SSR 在生成 SVG 的 `style="..."` 属性时不会转义
+`fontFamily` 中的双引号，会破坏 XML。给带空格的字体名加引号时请用**单引号**：
+
+```js
+// 错误：值里带了双引号 → 生成的 SVG 是非法 XML
+fontFamily: "\"Times New Roman\", \"SimSun\", serif"
+// 正确：JS 外层用双引号，字体名用单引号
+fontFamily: "'Times New Roman', 'SimSun', serif"
+```
+
+主题已全部使用单引号，渲染脚本也会对输出做兜底；你自己写自定义字体栈时仍建议遵循这条。
 
 **注意**：主题给的是默认值，具体某张图的 `itemStyle.color`、`color` 数组、
 `textStyle.fontSize` 可按需覆盖。同一份报告/论文里的系列颜色必须一致（例如“我们的方法”
 始终用同一种颜色）。如果要放到深色幻灯片上，可设 `backgroundColor:'transparent'` 并手动
-把文字/轴颜色改浅。
+把文字/轴颜色改浅（`--transparent` 可让 PNG 也保留透明背景，见脚本 `--help`）。
 
 ## 3. 通用排版规则
 

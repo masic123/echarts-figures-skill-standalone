@@ -1,0 +1,25 @@
+echarts-wordcloud 2.1.0
+Upstream: https://github.com/ecomfe/echarts-wordcloud (commit 3aa04edd2b842977109efe5e9a20b3aab46caa18)
+
+NOTE ON SOURCE: The upstream repository and npm package do not contain a standalone
+LICENSE file. Its package.json declares: "license": "ISC". The ISC text below is the
+standard SPDX ISC license text, included here to satisfy the notice requirement.
+
+ISC License
+
+Copyright (c) ecomfe/echarts-wordcloud contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+This package bundles wordcloud2.js, which is released under the MIT license.
+See wordcloud2-LICENSE.txt and echarts-wordcloud.min.js.LICENSE.txt.

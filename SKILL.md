@@ -124,6 +124,7 @@ node "<skill>/scripts/render-chart.cjs" --help
 
 ## 关键提醒
 
+- `fontFamily` 里给带空格的字体名加引号时一律用**单引号**（双引号会破坏 ECharts 6.1 SSR 的 SVG 属性；渲染脚本有兜底，但不要依赖它）。
 - 不要编造数据、统计显著性、n；不确定就标注假设或向用户要数据。
 - 不要为“好看”在论文里用 3D、词云、仪表盘或渐变色。
 - 不要在没有 `registerMap` 地图数据时画 `map`；bmap/amap/gmap 需外网 SDK 与密钥，本 skill 未打包。

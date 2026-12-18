@@ -16,6 +16,23 @@ fs.mkdirSync(previewsDir, { recursive: true });
 const files = fs.readdirSync(examplesDir).filter(f => f.endsWith('.option.cjs')).sort();
 let failed = 0;
 
+function assertSvgQuotesAreSafe(file) {
+  if (!fs.existsSync(file)) return; // extension examples are PNG only
+  const svg = fs.readFileSync(file, 'utf8');
+  if (!svg.includes('<svg')) throw new Error(`Not an SVG: ${file}`);
+  if (/<parsererror/i.test(svg)) throw new Error(`Parser error marker in SVG: ${file}`);
+  const tags = svg.match(/<[^>]*>/g) || [];
+  for (const tag of tags) {
+    const rest = tag.replace(/\s+[A-Za-z_:][-A-Za-z0-9_.:]*\s*=\s*"[^"]*"/g, ' ');
+    if (rest.includes('"')) {
+      throw new Error(
+        `SVG contains an unescaped quote inside an attribute (invalid XML): ${file}. ` +
+        'Use single quotes in fontFamily declarations.'
+      );
+    }
+  }
+}
+
 for (const file of files) {
   const name = file.replace(/\.option\.cjs$/i, '');
   const scale = name.startsWith('paper-') ? '3' : '2';
@@ -29,6 +46,13 @@ for (const file of files) {
   if (res.status !== 0) {
     failed++;
     console.error(`FAILED: ${file}`);
+    continue;
+  }
+  try {
+    assertSvgQuotesAreSafe(path.join(previewsDir, name + '.svg'));
+  } catch (err) {
+    failed++;
+    console.error(`SVG VALIDATION FAILED: ${err.message}`);
   }
 }
 

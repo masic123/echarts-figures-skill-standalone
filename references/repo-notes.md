@@ -34,7 +34,9 @@
 2. 更新扩展时重新复制对应的 `dist/*.min.js` / `ecStat.js`，并对照上游 README 检查 API 变化。
 3. 改 `assets/themes/*.json` 时，分别用 `paper-grouped-bar`、`ppt-line-highlight`、
    `report-ranked-bar` 渲染一遍并打开 PNG 检查。
-4. 改 `scripts/render-chart.cjs` 后，至少跑 `--help` 与 examples 中的代表用例。
+4. 改 `scripts/render-chart.cjs` 后，至少跑 `--help` 与 examples 中的代表用例；
+   `node scripts/render-examples.cjs` 会顺带检查生成 SVG 的属性引号是否合法。
+   字体名一律用单引号包裹（ECharts 6.1.0 SSR 不转义 style 属性里的双引号）。
 
 ## 已验证的冒烟测试（生成时）
 
@@ -47,6 +49,11 @@
 - `ecStat:histogram` dataset transform：SSR → PNG 正常，分箱/频数正确
 - 内置 ECharts 6.1.0 + liquidfill 3.1.0 / wordcloud 2.1.0 / echarts-gl 2.1.0 的兼容性为
   实测通过；liquidfill/wordcloud 上游 peerDependencies 仍写 ECharts 5，若遇 bug 请以上游为准。
+- SVG 合法性校验：3 个内置示例 `.svg` 通过 PowerShell `[xml]` 严格解析，Chrome 直接打开
+  无 `<parsererror>`；`fontFamily` 双引号兜底清洗也已用自定义 option 验证。
+- CLI 边界：`--png-only` 只写 PNG、`--svg-only` 只写 SVG；扩展图 + `--svg-only` 报错并
+  以非 0 退出；函数导出返回 `theme` 时会采用该主题的默认画布；`--transparent` 的 PNG alpha=0
+  已验证（内置图与 liquidfill 都验证过）。
 
 ## 不做什么
 

@@ -55,6 +55,9 @@ git clone https://github.com/masic123/echarts-figures-skill.git "$env:USERPROFIL
 ### 方式 B：项目级 skill
 
 把本仓库放到项目的 `.dsh/skills/echarts-figures`（或使用的 Agent 约定的 skills 目录）即可。
+在其他 Agent Skills 兼容工具中，可把本目录放到该工具约定的用户级或项目级 skills 目录，
+保持 `SKILL.md` 的 `name: echarts-figures` 不变（例如常见约定为 `~/.claude/skills/echarts-figures`，
+以你所用版本的文档为准）。
 
 ### 环境要求
 
@@ -104,7 +107,8 @@ node scripts/render-chart.cjs \
 | `--theme paper\|ppt\|report\|none\|<path>` | 主题；默认取 descriptor.theme，否则 `paper` |
 | `--width N --height N` | CSS 像素尺寸（=1/96 in）；默认取 descriptor 或主题默认值 |
 | `--scale 1..4` | PNG 像素倍率（不改变物理字号）；默认 2 |
-| `--svg-only` / `--png-only` | 只出 SVG / 只出 PNG |
+| `--svg-only` / `--png-only` | 只出 SVG / 只出 PNG。扩展图只能 PNG，`--svg-only` 会报错并退出 |
+| `--transparent` | PNG 背景透明（SVG 本身保持透明）；也可设 `option.backgroundColor:'transparent'` 触发 |
 | `--mode auto\|ssr\|browser` | 默认 auto：含 `liquidFill`/`wordCloud`/`*3D`/`*GL` 时用浏览器 |
 | `--runtime <file>` | 换用其它 ECharts UMD 包（默认 `assets/vendor/echarts.min.js`，6.1.0） |
 | `--chrome <file>` | 指定 Chrome / Edge 可执行文件 |
@@ -122,6 +126,7 @@ echarts-figures/
 ├── README.md
 ├── LICENSE                      # MIT（本项目）
 ├── THIRD_PARTY_NOTICES.md
+├── package.json                 # 名称、脚本（npm run render:examples）
 ├── references/
 │   ├── chart-selection.md       # 需求 → 图型推荐决策表、场景偏好、误导红线
 │   ├── chart-catalog.md        # ECharts 6.1 内置图型 / 组件 / 特性 / 扩展地图
@@ -129,7 +134,8 @@ echarts-figures/
 │   ├── recipes.md              # 10+ 个可复制 option 配方
 │   └── repo-notes.md           # 版本出处 / 测试记录 / 更新方法
 ├── scripts/
-│   └── render-chart.cjs        # SSR SVG → PNG / 扩展图浏览器渲染
+│   ├── render-chart.cjs        # SSR SVG → PNG / 扩展图浏览器渲染
+│   └── render-examples.cjs     # 批量刷新 examples 的预览并做基本校验
 └── assets/
     ├── themes/{paper,ppt,report}.json
     ├── examples/*.option.cjs    # 6 个完整可运行示例
