@@ -49,7 +49,7 @@ description: 为论文、PPT、汇报和报告推荐并绘制 ECharts 图表：�
   - 内置 23 种：`line` `bar` `pie` `scatter` `radar` `map` `tree` `treemap` `graph`
     `chord` `gauge` `funnel` `parallel` `sankey` `boxplot` `candlestick` `effectScatter`
     `lines` `heatmap` `pictorialBar` `themeRiver` `sunburst` `custom`
-  - 扩展：`liquidFill`、`wordCloud`、`bar3D`/`scatter3D`/`surface`/`globe` 等 echarts-gl 类型
+  - 扩展：`liquidFill`、`wordCloud`；echarts-gl 的 `bar3D`/`scatter3D`/`surface` 等系列，以及 `grid3D`/`globe` 等组件
   - 面积图 = `line` + `areaStyle`；直方图 = 分箱后的 `bar`（可用 `ecStat:histogram` transform）；
     甘特/误差条/区间条 = `custom` 系列。
 - 扩展图（liquidFill、wordCloud、*3D、*GL）会自动走浏览器渲染（PNG only）；其余走 Node SSR（SVG + PNG）。

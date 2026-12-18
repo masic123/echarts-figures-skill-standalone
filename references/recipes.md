@@ -144,7 +144,7 @@ const option = {
     type: 'scatter', symbolSize: 10, itemStyle: { opacity: 0.65 },
     data: [[12,80],[15,92],[18,101],[21,120],[24,132],[27,141]],
     markLine: { symbol: 'none', lineStyle: { type: 'dashed', color: '#64748B' },
-                data: [[12,80],[27,141]] }   // 只是示例；正式拟合用 ecStat:regression
+                data: [[{ coord: [12, 80] }, { coord: [27, 141] }]] }   // 只是示例；正式拟合用 ecStat:regression
   }]
 }
 ```
