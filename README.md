@@ -59,7 +59,7 @@ git clone https://github.com/masic123/masic-echarts-skill.git masic-echarts-skil
 - PNG 输出需要本机有 Chrome 或 Edge；脚本会自动在 Windows / macOS / Linux 常见路径查找，也可用 `--chrome` 或 `CHROME_PATH` 指定。
 - 无浏览器时可 `--svg-only` 只导出内置图的 SVG。
 - 无需 `npm install`：所有运行库都打包在 `assets/vendor/`。
-- 开发与测试环境：Windows 11 + Node 24 + Chrome；脚本仅用 Node 标准库，其他平台理论可用但未逐一实测。
+- 开发与测试环境：Windows 11 + Node 24 + Chrome；脚本不依赖 npm install：除 Node 内置模块外，只使用仓库内打包的 ws、ecStat 与 ECharts 运行库；其他平台理论可用但未逐一实测。
 
 ## 使用
 
